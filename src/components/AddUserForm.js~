@@ -1,0 +1,45 @@
+import React, { useState } from 'react';
+
+export default function AddUserForm({ onAdd }) {
+    const [form, setForm] = useState({ name: '', email: '' });
+    const [errors, setErrors] = useState({});
+
+    const validate = () => {
+        const e = {};
+        if (!form.name.trim()) e.name = 'Name is required';
+        if (!form.email.trim()) e.email = 'Email is required';
+        else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email))
+            e.email = 'Invalid email';
+        setErrors(e);
+        return Object.keys(e).length === 0;
+    };
+
+    const handleSubmit = (ev) => {
+        ev.preventDefault();
+        if (!validate()) return;
+        onAdd({ name: form.name.trim(), email: form.email.trim(), company: { name: 'Local Company' } });
+        setForm({ name: '', email: '' });
+    };
+
+    return (
+        <form onSubmit={handleSubmit} style={{ marginBottom: '20px', display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+            <div>
+                <input
+                    placeholder="Name"
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                />
+                {errors.name && <small style={{ color: 'red' }}>{errors.name}</small>}
+            </div>
+            <div>
+                <input
+                    placeholder="Email"
+                    value={form.email}
+                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                />
+                {errors.email && <small style={{ color: 'red' }}>{errors.email}</small>}
+            </div>
+            <button type="submit">Add User</button>
+        </form>
+    );
+}
